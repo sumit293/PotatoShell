@@ -1,35 +1,53 @@
-#include"Shell.hpp"
+#include "Shell.hpp"
 
 #include <iostream>
+#include <string>
 
-void Shell::printPrompt(){
+void Shell::printPrompt()
+{
     std::cout << "POTATO_SHELL > ";
-
 }
-void Shell::run(){
+
+void Shell::run()
+{
     std::string input;
-    while(true){
+
+    while (true)
+    {
         printPrompt();
+
         std::getline(std::cin, input);
+
         Command command = parser.parse(input);
 
         processCommand(command);
 
-        if(command.name == "exit"){
+        if (command.name == "exit")
+        {
             break;
         }
     }
 }
 
-void Shell::processCommand(const Command& command){
-    if(command.name.empty()){
+void Shell::processCommand(const Command& command)
+{
+    if (command.name.empty())
+    {
         return;
     }
 
-    std::cout << "Command: " << command.name << std::endl;
-    std::cout << "Arguments:\n";
-
-    for(size_t i = 0 ; i < command.arguments.size(); i++){
-        std::cout << "  ["<< i << "] "<< command.arguments[i] << '\n';
+    if (command.name == "exit")
+    {
+        return;
     }
+
+    std::string commandLine = command.name;
+
+    for (const auto& argument : command.arguments)
+    {
+        commandLine += " ";
+        commandLine += argument;
+    }
+
+    processManager.execute(commandLine);
 }
