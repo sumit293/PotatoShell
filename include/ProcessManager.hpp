@@ -1,12 +1,13 @@
 #pragma once
+
 #include <string>
 
-using namespace std;
 class ProcessManager
 {
-    public:
-    bool execute(const string& commandLine);
-
+public:
+    bool execute(
+        const std::string& commandLine,
+        const std::string& outputFile = "",
+        bool appendOutput = false
+    );
 };
-
-//In  this we are hiding the windows API details  from the rest of shell 

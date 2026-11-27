@@ -1,7 +1,6 @@
 #include "Shell.hpp"
 
 #include <iostream>
-#include <string>
 
 void Shell::printPrompt()
 {
@@ -18,7 +17,8 @@ void Shell::run()
 
         std::getline(std::cin, input);
 
-        Command command = parser.parse(input);
+        Command command =
+            parser.parse(input);
 
         processCommand(command);
 
@@ -29,25 +29,8 @@ void Shell::run()
     }
 }
 
-void Shell::processCommand(const Command& command)
+void Shell::processCommand(
+    const Command& command)
 {
-    if (command.name.empty())
-    {
-        return;
-    }
-
-    if (command.name == "exit")
-    {
-        return;
-    }
-
-    std::string commandLine = command.name;
-
-    for (const auto& argument : command.arguments)
-    {
-        commandLine += " ";
-        commandLine += argument;
-    }
-
-    processManager.execute(commandLine);
+    executor.execute(command);
 }

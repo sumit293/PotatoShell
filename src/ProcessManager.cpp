@@ -1,39 +1,90 @@
 #include <windows.h>
 
 #include "ProcessManager.hpp"
+#include "RedirectionManager.hpp"
 
 #include <iostream>
+#include <vector>
 
-bool  ProcessManager::execute(const std::string& commandLine)
+bool ProcessManager::execute(
+    const std::string& commandLine,
+    const std::string& outputFile,
+    bool appendOutput
+)
 {
     STARTUPINFOA startupInfo{};
     PROCESS_INFORMATION processInfo{};
 
-    startupInfo.cb =  sizeof(startupInfo);
+    startupInfo.cb = sizeof(startupInfo);
 
-    char commandBuffer[1024];
+    HANDLE fileHandle = INVALID_HANDLE_VALUE;
 
-    strcpy_s(commandBuffer, commandLine.c_str());
+    RedirectionManager redirectionManager;
 
-    BOOL result =  CreateProcessA(
+    bool redirect = !outputFile.empty();
+
+    if(redirect)
+    {
+        fileHandle = redirectionManager.openOutputFile(
+            outputFile,
+            appendOutput
+        );
+
+        if(fileHandle == INVALID_HANDLE_VALUE)
+        {
+            std::cerr << "Failed to open output file\n";
+            return false;
+        }
+
+        startupInfo.dwFlags |= STARTF_USESTDHANDLES;
+
+        startupInfo.hStdOutput = fileHandle;
+
+        startupInfo.hStdInput =
+            GetStdHandle(STD_INPUT_HANDLE);
+
+        startupInfo.hStdError =
+            GetStdHandle(STD_ERROR_HANDLE);
+    }
+
+    std::vector<char> commandBuffer(
+        commandLine.begin(),
+        commandLine.end()
+    );
+
+    commandBuffer.push_back('\0');
+
+    BOOL result = CreateProcessA(
         nullptr,
-        commandBuffer,
+        commandBuffer.data(),
         nullptr,
         nullptr,
-        FALSE,
+        redirect ? TRUE : FALSE,
         0,
         nullptr,
         nullptr,
         &startupInfo,
         &processInfo
     );
-    if(!result){
-        std::cerr<< "Failed to create process. Error code: " << GetLastError() << std::endl;
+
+    if(fileHandle != INVALID_HANDLE_VALUE)
+    {
+        CloseHandle(fileHandle);
+    }
+
+    if(!result)
+    {
+        std::cerr << "Failed to start process\n";
         return false;
     }
-    std::cout << "Process created successfully. Process ID: " << processInfo.dwProcessId << std::endl;
-    WaitForSingleObject(processInfo.hProcess, INFINITE);
+
+    WaitForSingleObject(
+        processInfo.hProcess,
+        INFINITE
+    );
+
     CloseHandle(processInfo.hProcess);
     CloseHandle(processInfo.hThread);
+
     return true;
 }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Parser.hpp"
-#include "ProcessManager.hpp"
+#include "Executor.hpp"
 
 class Shell
 {
@@ -13,5 +13,5 @@ private:
     void processCommand(const Command& command);
 
     Parser parser;
-    ProcessManager processManager;
+    Executor executor;
 };

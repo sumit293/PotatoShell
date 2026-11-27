@@ -1,11 +1,13 @@
-#pragma once 
+#pragma once
 
 #include <string>
 #include <vector>
 
-struct Command 
+struct Command
 {
     std::string name;
     std::vector<std::string> arguments;
 
+    std::string outputFile;
+    bool appendOutput = false;
 };
